@@ -1,5 +1,5 @@
 name: "A2A Guard Card Verifier"
-description: "Cryptographically validate, host-pin, and SHA-256 verify Agent-to-Agent (A2A) v1.0 Agent Cards in CI with SARIF 2.1.0 output."
+description: "Cryptographically validate, host-pin, and SHA-256 verify A2A v1.0 Agent Cards in CI with SARIF 2.1.0 output."
 author: "Rashid (metopq)"
 branding:
   icon: "lock"
