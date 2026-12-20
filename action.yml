@@ -1,0 +1,45 @@
+name: "A2A Guard Card Verifier"
+description: "Cryptographically validate, host-pin, and SHA-256 verify Agent-to-Agent (A2A) v1.0 Agent Cards in CI with SARIF 2.1.0 output."
+author: "Rashid (metopq)"
+branding:
+  icon: "lock"
+  color: "purple"
+inputs:
+  card:
+    description: "Path to the A2A Agent Card JSON file."
+    required: true
+  allow_host:
+    description: "Optional allowed host domain for pinning validation."
+    required: false
+    default: ""
+  pin_sha256:
+    description: "Optional expected canonical SHA-256 digest of the Agent Card."
+    required: false
+    default: ""
+  secret:
+    description: "Optional HMAC-SHA256 secret to verify the card signature."
+    required: false
+    default: ""
+  format:
+    description: "Output format: json or sarif."
+    required: false
+    default: "json"
+runs:
+  using: "composite"
+  steps:
+    - name: Run a2a-guard verification
+      shell: bash
+      env:
+        PYTHONPATH: "${{ github.action_path }}"
+      run: |
+        ARGS=(verify "${{ inputs.card }}" --format "${{ inputs.format }}")
+        if [ -n "${{ inputs.allow_host }}" ]; then
+          ARGS+=(--allow-host "${{ inputs.allow_host }}")
+        fi
+        if [ -n "${{ inputs.pin_sha256 }}" ]; then
+          ARGS+=(--pin-sha256 "${{ inputs.pin_sha256 }}")
+        fi
+        if [ -n "${{ inputs.secret }}" ]; then
+          ARGS+=(--secret "${{ inputs.secret }}")
+        fi
+        python3 -m a2a_guard.cli "${ARGS[@]}"
