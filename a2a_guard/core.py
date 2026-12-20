@@ -117,3 +117,25 @@ def check_delegation(
     if too_deep:
         reasons.append(f"Chain depth {chain_depth} exceeds max_depth {max_depth}")
     return {"allowed": allowed, "chain_depth": chain_depth, "escalated_scopes": escalated, "cycle_detected": cycle, "reasons": reasons}
+
+
+def to_sarif(result: CardValidationResult, artifact_uri: str = "agent_card.json") -> str:
+    results = [
+        {
+            "ruleId": f"a2a-guard/{f['rule']}",
+            "level": "error" if f["severity"] in {"CRITICAL", "HIGH"} else "warning",
+            "message": {"text": f["message"]},
+            "locations": [{"physicalLocation": {"artifactLocation": {"uri": artifact_uri}}}],
+        }
+        for f in result.findings
+    ]
+    return json.dumps({
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{"tool": {"driver": {"name": "a2a-guard", "version": "0.2.0"}}, "results": results}],
+    }, indent=2)
+
+def verify_card_chain(cards: Sequence[Mapping[str, Any]], *, allowed_hosts: Sequence[str] | None = None, hmac_secret: str | None = None) -> dict[str, Any]:
+    results = [validate_agent_card(c, allowed_hosts=allowed_hosts, hmac_secret=hmac_secret) for c in cards]
+    all_valid = all(r.valid for r in results)
+    return {"valid_chain": all_valid, "hop_count": len(results), "hops": [r.to_dict() for r in results]}

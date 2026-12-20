@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a2a-guard"
-version = "0.1.0"
+version = "0.2.0"
 description = "Zero-dependency governance, signature verification, and delegation policy gate for A2A v1.0 Agent Cards."
 readme = "README.md"
 license = {text = "MIT"}

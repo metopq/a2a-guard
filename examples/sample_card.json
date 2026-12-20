@@ -1,0 +1,13 @@
+{
+  "name": "billing-agent",
+  "url": "https://agents.acme.com/billing",
+  "version": "1.0.0",
+  "skills": [
+    {
+      "id": "read_invoice",
+      "capabilities": [
+        "read"
+      ]
+    }
+  ]
+}
